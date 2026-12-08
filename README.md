@@ -15,7 +15,7 @@ Set a range, for example 68° to 75°. The automation writes both numbers to the
 
 - One comfort range per thermostat. Heat and cool switch automatically.
 - Heat and Cool buttons allow or block each mode. Blocking cooling in winter keeps it off.
-- Changes made on the thermostat are detected and kept. The card shows a Manual banner with a Back to auto button.
+- Changes made on the thermostat are detected and kept. The card shows a Manual tag, with a single ring and one temperature control for the thermostat's current setpoint. Tap the tag to go back to auto.
 - A dial for the comfort range. Drag the handles or use the + and − buttons.
 - On the dial, the comfort range is green when idle, blue when cooling, orange when heating and gray when off.
 - Fan buttons for Off, Low, Medium, High and Auto. Modes the thermostat doesn't have are disabled.
@@ -27,7 +27,7 @@ Set a range, for example 68° to 75°. The automation writes both numbers to the
 Manual mode, after someone set the heat to 73° on the thermostat:
 
 <p align="center">
-  <img src="docs/images/manual-dark.png" width="420" alt="Manual mode banner with a Back to auto button">
+  <img src="docs/images/manual-dark.png" width="420" alt="Manual mode: a Manual tag and a single orange ring">
 </p>
 
 The dial in each state:
@@ -73,9 +73,9 @@ It only acts when the thermostat is in `off`, `heat`, `cool` or `emergency_heati
 
 A manual change is any change to the thermostat's mode or setpoints that the automation did not make. This includes the thermostat's own buttons, an IR or wall remote, the standard Home Assistant thermostat card, and other automations. If the difference lasts longer than the settle time (20 seconds by default), the automation turns on the manual override and stops sending commands.
 
-The override stays on until it is turned off with Back to auto on the card, or by turning off the `manual_override` helper. The automation then writes the range back to the thermostat.
+The override stays on until it is turned off by tapping the Manual tag on the card, or by turning off the `manual_override` helper. The automation then writes the range back to the thermostat.
 
-Example: the range is 14° to 24° and someone sets 20° on the remote. The thermostat stays at 20° and the card shows the Manual banner. After Back to auto, the setpoints return to 14° and 24°.
+Example: the range is 14° to 24° and someone sets 20° on the remote. The thermostat stays at 20° and the card shows the Manual tag. After tapping it to go back to auto, the setpoints return to 14° and 24°.
 
 The settle time is there because some thermostats confirm commands slowly. It can be changed in the automation.
 
@@ -104,7 +104,7 @@ This turns both toggles on each time the window opens, which clears a block set 
 ## Requirements
 
 - Home Assistant 2024.10 or later.
-- A `climate` entity with `heat` and `cool` modes that reports separate heat and cool setpoints (`target_temp_low` and `target_temp_high`) in both heat and cool modes. Entities that report them only in `heat_cool` mode can be switched between modes, but the range is not written to them. Thermostats and air conditioners with a single `temperature` setpoint are not supported yet.
+- A `climate` entity with `heat` and `cool` modes that reports separate heat and cool setpoints (`target_temp_low` and `target_temp_high`) in both heat and cool modes. Entities that report them only in `heat_cool` mode can be switched between modes, but the range is not written to them. Thermostats and air conditioners with only a single `temperature` setpoint work in manual mode, where the card shows and changes that one setpoint. The automatic range is not written to them.
 
 °C and °F are both supported. The card follows the unit system set in Home Assistant and picks matching defaults for the dial scale, step and gap.
 

@@ -30,7 +30,7 @@
   const zone = (prefix, name, { mode, cur, low, high, action, fan = 'auto', heat = true, cool = true, manual = null }) => {
     const t = manual || { low, high, mode };
     put(`climate.${prefix}_thermostat`, t.mode, {
-      friendly_name: `${name} Thermostat`, current_temperature: cur, target_temp_low: t.low, target_temp_high: t.high,
+      friendly_name: `${name} Thermostat`, current_temperature: cur, ...(t.single ? { temperature: t.single } : { target_temp_low: t.low, target_temp_high: t.high }),
       hvac_action: action, hvac_modes: ['off', 'heat', 'cool'], fan_mode: fan, fan_modes: ['off', 'low', 'medium', 'high', 'auto'],
       min_temp: 45, max_temp: 90, target_temp_step: 1,
     });
@@ -49,8 +49,19 @@
     },
     // Someone turned the heat up on the wall.
     manual() {
-      zone('upstairs', 'Upstairs', { mode: 'heat', cur: 70, low: 68, high: 75, action: 'heating', manual: { mode: 'heat', low: 73, high: 78 } });
+      zone('upstairs', 'Upstairs', { mode: 'heat', cur: 70.4, low: 68, high: 75, action: 'heating', manual: { mode: 'heat', low: 73, high: 78 } });
       return [{ entities: [{ entity: 'climate.upstairs_thermostat', name: 'Upstairs' }] }];
+    },
+    // Manual in cool, and manual while off.
+    manualmodes() {
+      zone('cool', 'Cool', { mode: 'cool', cur: 77.2, low: 68, high: 75, action: 'cooling', manual: { mode: 'cool', low: 70, high: 74 } });
+      zone('off', 'Off', { mode: 'off', cur: 72, low: 68, high: 75, action: 'off', manual: { mode: 'off', low: 70, high: 74 } });
+      return ['cool', 'off'].map((p) => ({ entities: [{ entity: `climate.${p}_thermostat`, name: p[0].toUpperCase() + p.slice(1) }] }));
+    },
+    // An air conditioner with one setpoint, in manual mode.
+    single() {
+      zone('ac', 'AC', { mode: 'cool', cur: 74.6, low: 70, high: 74, action: 'cooling', manual: { mode: 'cool', single: 72 } });
+      return [{ entities: [{ entity: 'climate.ac_thermostat', name: 'AC' }] }];
     },
     // The dial's range takes the state's color: green, blue, orange or gray.
     states() {

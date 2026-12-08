@@ -1,6 +1,6 @@
 // Temperate card: one comfort range per zone, heat/cool as permissions,
 // sticky manual override. Pairs with the "Temperate changeover" blueprint.
-const VERSION = '2.1.1';
+const VERSION = '2.2.0';
 
 const ARM = '<path d="M12 12V2.5M9.6 4.4L12 6.6l2.4-2.2M10.2 7.6L12 9.2l1.8-1.6"/>';
 const ICON = {
@@ -9,7 +9,6 @@ const ICON = {
     [0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a} 12 12)">${ARM}</g>`).join('') + '<circle cx="12" cy="12" r="1.3"/></svg>',
   idle: '<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><path d="M9 12.4l2.1 2.1 3.9-4.3"/></svg>',
   off: '<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>',
-  hand: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V11M10 10V5a1.5 1.5 0 0 1 3 0v5M13 10V6a1.5 1.5 0 0 1 3 0v6M16 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-5-2.7L4 14.6a1.5 1.5 0 0 1 2.4-1.8L7 14"/></svg>',
 };
 
 ICON.waiting = '<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg>';
@@ -47,13 +46,9 @@ button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 
 .who { flex: 1; min-width: 0; }
 .name { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; font-weight: 500; }
 .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tag { flex-shrink: 0; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 10px; background: var(--temperate-manual); color: #3A2E00; }
+.tag { flex-shrink: 0; border: 0; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 10px; background: var(--temperate-manual); color: #3A2E00; }
 .status { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .body { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 16px; }
-.banner { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px; background: ${mix('var(--temperate-manual)', 10)}; border: 1px solid ${mix('var(--temperate-manual)', 45)}; }
-.banner p { margin: 0; display: flex; gap: 10px; font-size: 13px; line-height: 1.45; }
-.banner svg { flex-shrink: 0; color: var(--temperate-manual); }
-.resume { height: 40px; border-radius: 10px; border: 0; background: var(--temperate-manual); color: #3A2E00 !important; font-size: 14px; font-weight: 500; }
 .seg { display: flex; background: var(--temperate-surface); border-radius: 10px; padding: 3px; }
 .seg button { flex: 1; height: 30px; padding: 0 12px; border-radius: 8px; border: 0; background: transparent; color: var(--temperate-muted); font-size: 12px; }
 .seg button.on { background: var(--temperate-surface-2); color: var(--primary-text-color); }
@@ -66,28 +61,47 @@ button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 
 .dial svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 .dial .center { position: absolute; left: 0; right: 0; top: 34.8%; text-align: center; pointer-events: none; }
 .dial .center .big { font-size: 52px; font-weight: 300; line-height: 1.1; }
+.dial .center .big .u { font-size: 22px; font-weight: 400; vertical-align: top; position: relative; top: 4px; margin-left: 2px; }
 .dial .center .small { font-size: 13px; color: var(--secondary-text-color); }
 .handle { cursor: grab; }
+.seg.icons button { display: flex; align-items: center; justify-content: center; }
+.seg.icons svg { width: 22px; height: 22px; }
 .steps { display: flex; flex-wrap: wrap; gap: 8px 12px; width: 100%; justify-content: space-between; }
 .dialwrap .steps { margin-top: -14px; }
 /* Set by _fitSteps when the two don't fit side by side: one full-width row each. */
 .steps.stack > div { width: 100%; justify-content: space-between; }
 .steps > div { display: flex; align-items: center; gap: 6px; }
-.steps .round { border: 0; background: var(--temperate-surface-2); font-size: 20px; }
+.steps .round { width: 44px; height: 44px; border: 1px solid var(--temperate-muted); background: transparent; font-size: 22px; }
+.steps.one > div { width: 100%; justify-content: space-between; }
 .steps .mid { min-width: 64px; text-align: center; }
 .steps .mid span { display: block; font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; }
 .steps .mid b { font-weight: 400; font-size: 20px; }
-.allow { display: flex; gap: 10px; }
-.allow button { flex: 1; height: 44px; border-radius: 12px; border: 1px solid var(--temperate-border); background: transparent; color: var(--secondary-text-color); font-size: 14px; }
-.allow button.on.h { background: ${mix('var(--temperate-heat)', 15)}; color: var(--temperate-heat-text); border-color: var(--temperate-heat); }
-.allow button.on.c { background: ${mix('var(--temperate-cool)', 15)}; color: var(--temperate-cool-text); border-color: var(--temperate-cool); }
+.seg.allow button { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
+.seg.allow svg { width: 20px; height: 20px; flex-shrink: 0; }
+.seg.allow button.on.h { background: ${mix('var(--temperate-heat)', 18)}; color: var(--temperate-heat-text); }
+.seg.allow button.on.c { background: ${mix('var(--temperate-cool)', 18)}; color: var(--temperate-cool-text); }
 .mlabel { font-size: 12px; color: var(--secondary-text-color); margin-bottom: 6px; }
 .err { padding: 16px; color: var(--error-color); }
 @keyframes temperate-spin { to { transform: rotate(360deg); } }
 @keyframes temperate-flick { 0%,100% { transform: scale(1,1) rotate(0); } 30% { transform: scale(1.06,.94) rotate(-3deg); } 60% { transform: scale(.96,1.05) rotate(3deg); } }
 .a-heating .icon .ic { animation: temperate-flick 1s ease-in-out infinite; transform-origin: 50% 90%; }
 .a-cooling .icon .ic { animation: temperate-spin 8s linear infinite; }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+/* Hover (pointer devices only) and pressed feedback, so a tap or click is seen to register. */
+button { transition: background-color .15s, border-color .15s, color .15s, filter .15s, transform .1s; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; }
+@media (hover: hover) {
+  .steps .round:not(:disabled):hover { background: var(--temperate-surface-2); border-color: var(--secondary-text-color); }
+  .seg button:not(.on):not(:disabled):hover { background: var(--temperate-surface-2); color: var(--primary-text-color); }
+  .seg button.on:not(:disabled):hover { filter: brightness(1.15); }
+  .tag:hover { filter: brightness(1.1); }
+}
+.handle:active { cursor: grabbing; }
+.round:not(:disabled):active, .tag:active { transform: scale(.9); }
+.seg button:not(:disabled):active { transform: scale(.97); }
+.steps .round:not(:disabled):active { background: color-mix(in srgb, var(--primary-text-color) 22%, transparent); }
+.seg button:not(.on):not(:disabled):active { background: var(--temperate-surface-2); color: var(--primary-text-color); }
+.seg button.on:not(:disabled):active { filter: brightness(.9); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 /* Narrow cards (masonry columns, small tablets): tighten, then stack the steppers. */
 @container (max-width: 360px) {
   .head { gap: 10px; padding: 12px; }
@@ -97,6 +111,9 @@ button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 
   .steps .round { width: 36px; height: 36px; font-size: 18px; }
   .steps .mid { min-width: 52px; }
   .steps .mid span { font-size: 10px; }
+}
+@container (max-width: 300px) {
+  .seg.allow svg { display: none; }
 }
 @container (max-width: 280px) {
   .steps > div { width: 100%; justify-content: space-between; }
@@ -214,8 +231,11 @@ class TemperateCard extends HTMLElement {
     // In auto the range lives in the helpers; in manual it's whatever the thermostat holds.
     const rangeLow = num(z.heat_below), rangeHigh = num(z.cool_above);
     const p = this._pending[z.entity];
-    const low = p ? p.low : manual || rangeLow == null ? a.target_temp_low : rangeLow;
-    const high = p ? p.high : manual || rangeHigh == null ? a.target_temp_high : rangeHigh;
+    // Some thermostats only have one setpoint, `temperature`, and no low/high pair.
+    const ranged = a.target_temp_low != null && a.target_temp_high != null;
+    const tLow = ranged ? a.target_temp_low : a.temperature, tHigh = ranged ? a.target_temp_high : a.temperature;
+    const low = p ? p.low : manual || rangeLow == null ? tLow : rangeLow;
+    const high = p ? p.high : manual || rangeHigh == null ? tHigh : rangeHigh;
     const mode = st.state;
     // Right after a restart the thermostat reads unknown until Zigbee2MQTT reports in.
     const waiting = mode === 'unknown' || mode === 'unavailable' || curRaw == null || isNaN(curRaw);
@@ -226,7 +246,10 @@ class TemperateCard extends HTMLElement {
     else if (a.hvac_action === 'cooling') act = 'cooling';
     else if (!manual && !heatOk && !coolOk) act = 'off';
     return {
-      z, st, a, unit, step, gap, dmin, dmax, mode, act, manual, auto: !manual, heatOk, coolOk,
+      z, st, a, unit, step, gap, dmin, dmax, mode, act, manual, auto: !manual, heatOk, coolOk, ranged,
+      // In manual the thermostat holds one setpoint: heat uses the low one, cool the high one.
+      // While off (or in another mode) the buttons still adjust the setpoint: heat's if it has heat, else cool's.
+      single: manual ? (mode === 'heat' ? 'low' : mode === 'cool' ? 'high' : (a.hvac_modes || []).includes('heat') ? 'low' : 'high') : undefined,
       cur: curRaw, low, high, savedLow: rangeLow, savedHigh: rangeHigh, useHelpers: !manual && rangeLow != null && rangeHigh != null,
       name: z.name || a.friendly_name || z.entity,
     };
@@ -277,34 +300,26 @@ class TemperateCard extends HTMLElement {
     else if (m.act === 'cooling') sub = `to ${f(m.high)}${deg}`;
     else if (m.act === 'off') sub = m.manual ? 'set on the thermostat' : (!m.heatOk && !m.coolOk ? 'heat and cool blocked' : '');
     else sub = m.auto ? `${f(m.low)}–${f(m.high)}${deg}` : `holding ${f(holding)}${deg}`;
-    const ovDesc = m.mode === 'off' ? 'set to Off' : m.mode === 'heat' ? `Heat to ${f(m.low)}${deg}` : m.mode === 'cool' ? `Cool to ${f(m.high)}${deg}` : `set to ${esc(m.mode.replace('_', ' '))}`;
-    const restore = m.savedLow && m.savedHigh ? ` · restore ${f(m.savedLow)}–${f(m.savedHigh)}${deg}` : '';
     const head = `
       <div class="head" role="group" aria-label="${esc(m.name)}: ${label}, ${f(m.cur)} degrees">
         <span class="icon" style="background:${mix(C, 20)};color:${TEXT[m.act]}">${ICON[m.act]}</span>
         <span class="who">
-          <span class="name"><span class="nm">${esc(m.name)}</span>${m.manual ? '<span class="tag">Manual</span>' : ''}</span>
+          <span class="name"><span class="nm">${esc(m.name)}</span>${m.manual ? `<button class="tag" data-act="resume" data-z="${i}" aria-label="Manual. Back to auto" title="Back to auto">Manual</button>` : ''}</span>
           <span class="status" style="color:${TEXT[m.act]}">${sub ? `${label} ${sub}` : label}</span>
         </span>
       </div>`;
 
     const heatLit = m.auto ? m.heatOk : m.mode === 'heat';
     const coolLit = m.auto ? m.coolOk : m.mode === 'cool';
-    const banner = m.manual ? `
-      <div class="banner">
-        <p>${ICON.hand}<span>Changed on the thermostat: ${ovDesc}. Automation is paused until you switch it back.</span></p>
-        <button class="resume" data-act="resume" data-z="${i}">Back to auto${restore}</button>
-      </div>` : '';
     const view = this._dialHtml(m, i, heatLit, coolLit, C, label);
     const controls = m.auto ? `
-      <div class="allow">
-        <button class="h${m.heatOk ? ' on' : ''}" data-act="allow-heat" data-z="${i}" aria-pressed="${m.heatOk}">Heat ${m.heatOk ? 'allowed' : 'blocked'}</button>
-        <button class="c${m.coolOk ? ' on' : ''}" data-act="allow-cool" data-z="${i}" aria-pressed="${m.coolOk}">Cool ${m.coolOk ? 'allowed' : 'blocked'}</button>
+      <div class="seg big allow" role="group" aria-label="Allowed modes">
+        <button class="h${m.heatOk ? ' on' : ''}" data-act="allow-heat" data-z="${i}" aria-pressed="${m.heatOk}">${ICON.heating}Heat ${m.heatOk ? 'allowed' : 'blocked'}</button>
+        <button class="c${m.coolOk ? ' on' : ''}" data-act="allow-cool" data-z="${i}" aria-pressed="${m.coolOk}">${ICON.cooling}Cool ${m.coolOk ? 'allowed' : 'blocked'}</button>
       </div>` : `
-      <div><div class="mlabel">Thermostat mode (manual)</div>
-      <div class="seg big" role="group" aria-label="Thermostat mode">
-        ${['off', 'heat', 'cool'].map((md) => `<button class="${m.mode === md ? 'on' : ''}" data-act="mode" data-mode="${md}" data-z="${i}">${md[0].toUpperCase() + md.slice(1)}</button>`).join('')}
-      </div></div>`;
+      <div class="seg big icons" role="group" aria-label="Thermostat mode">
+        ${[['off', 'off', 'Off'], ['cool', 'cooling', 'Cool'], ['heat', 'heating', 'Heat']].map(([md, ic, t]) => `<button class="${m.mode === md ? 'on' : ''}" data-act="mode" data-mode="${md}" data-z="${i}" aria-label="${t}" aria-pressed="${m.mode === md}" title="${t}">${ICON[ic]}</button>`).join('')}
+      </div>`;
     // Match the five buttons to the thermostat's own fan mode names, ignoring case.
     const fanModes = m.a.fan_modes || [];
     const fanOf = (b) => fanModes.find((x) => String(x).toLowerCase() === b.toLowerCase());
@@ -315,7 +330,7 @@ class TemperateCard extends HTMLElement {
         ${['Off', 'Low', 'Medium', 'High', 'Auto'].map((b) => `<button class="${fanNow === b.toLowerCase() ? 'on' : ''}" data-act="fan" data-fan="${esc(fanOf(b) || '')}" data-z="${i}" aria-pressed="${fanNow === b.toLowerCase()}"${fanOf(b) ? '' : ' disabled'}>${b}</button>`).join('')}
       </div></div>` : '';
     return `<div class="zone a-${m.act}${m.manual ? ' manual' : ''}">${head}
-      <div class="body">${banner}${view}${controls}${fan}</div></div>`;
+      <div class="body">${view}${controls}${fan}</div></div>`;
   }
 
   // The heat and cool steppers, used by the dial.
@@ -328,10 +343,16 @@ class TemperateCard extends HTMLElement {
         <span class="mid"><span>${lbl}</span><b style="color:${col}">${f(val)}°</b></span>
         <button class="round" style="color:${col}" data-act="step" data-which="${which}" data-d="1" data-z="${i}" aria-label="Raise ${lbl.toLowerCase()}">+</button>
       </div>`; };
+    // Manual: one stepper for the setpoint in use, spanning the same row as the heat and cool pair.
+    if (m.manual) {
+      const sp = m.single === 'low' ? m.low : m.high;
+      const hc = m.mode === 'heat', cc = m.mode === 'cool';
+      return `<div class="steps one">${steps(m.single, hc ? 'var(--temperate-heat-text)' : 'var(--temperate-cool-text)', hc ? 'Heat to' : cc ? 'Cool to' : 'Target', sp, hc || cc)}</div>`;
+    }
     return `
       <div class="steps">
-        ${steps('low', 'var(--temperate-heat-text)', m.auto ? 'Heat below' : 'Heat to', m.low, heatLit)}
-        ${steps('high', 'var(--temperate-cool-text)', m.auto ? 'Cool above' : 'Cool to', m.high, coolLit)}
+        ${steps('low', 'var(--temperate-heat-text)', 'Heat below', m.low, heatLit)}
+        ${steps('high', 'var(--temperate-cool-text)', 'Cool above', m.high, coolLit)}
       </div>`;
   }
 
@@ -353,22 +374,31 @@ class TemperateCard extends HTMLElement {
         <circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="24" style="fill:#000;fill-opacity:0.001"/>
         <circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="13" style="fill:${bg};stroke:${lit ? col : 'var(--temperate-muted)'};stroke-width:4"/>
       </g>`;
-    const ovDesc = m.mode === 'heat' ? `Heat to ${f(m.low)}°` : m.mode === 'cool' ? `Cool to ${f(m.high)}°` : m.mode === 'off' ? 'Off' : esc(m.mode.replace('_', ' '));
-    return `
-      <div class="dialwrap">
-        <div class="dial" data-dial="${i}">
-          <svg viewBox="0 0 ${DIAL.w} ${DIAL.h}" role="img" aria-label="Comfort range dial. Drag the orange or blue handle to change it.">
-            <path d="${arc(m.dmin, m.dmax)}" style="fill:none;stroke:var(--temperate-surface-2);stroke-width:16;stroke-linecap:round"/>
+    // Manual: one ring in the mode's color with a single handle. Heat fills up to the handle, cool fills from it to the end, as on the native card. Auto: the heat, comfort and cool arcs.
+    const sp = m.single === 'low' ? m.low : m.high;
+    const spOk = Number.isFinite(sp);
+    const filled = m.mode === 'heat' || m.mode === 'cool';
+    const ring = m.mode === 'heat' ? 'var(--temperate-heat)' : m.mode === 'cool' ? 'var(--temperate-cool)' : 'var(--temperate-muted)';
+    const ovDesc = !spOk ? (m.mode === 'off' ? 'Off' : esc(m.mode.replace('_', ' ')))
+      : m.mode === 'heat' ? `Heat to ${f(sp)}°` : m.mode === 'cool' ? `Cool to ${f(sp)}°` : `Target ${f(sp)}°`;
+    const arcs = m.manual ? `
+            ${filled && spOk ? `<path d="${m.mode === 'cool' ? arc(sp, m.dmax) : arc(m.dmin, sp)}" style="fill:none;stroke:${ring};stroke-width:16;stroke-linecap:round"/>` : ''}
+            ${spOk ? handle(m.single, pt(sp), ring, true) : ''}` : `
             <path d="${arc(m.dmin, m.low)}" style="fill:none;stroke:${heatLit ? 'var(--temperate-heat)' : 'var(--temperate-off)'};stroke-width:16;stroke-linecap:round"/>
             <path d="${arc(m.high, m.dmax)}" style="fill:none;stroke:${coolLit ? 'var(--temperate-cool)' : 'var(--temperate-off)'};stroke-width:16;stroke-linecap:round"/>
             <path d="${arc(m.low, m.high)}" style="fill:none;stroke:${C};stroke-width:16"/>
             ${handle('low', lp, 'var(--temperate-heat)', heatLit)}
-            ${handle('high', hp, 'var(--temperate-cool)', coolLit)}
+            ${handle('high', hp, 'var(--temperate-cool)', coolLit)}`;
+    return `
+      <div class="dialwrap">
+        <div class="dial" data-dial="${i}">
+          <svg viewBox="0 0 ${DIAL.w} ${DIAL.h}" role="img" aria-label="${m.manual ? 'Thermostat dial. Drag the handle to change the temperature.' : 'Comfort range dial. Drag the orange or blue handle to change it.'}">
+            <path d="${arc(m.dmin, m.dmax)}" style="fill:none;stroke:var(--temperate-surface-2);stroke-width:16;stroke-linecap:round"/>${arcs}
             ${m.act === 'waiting' ? '' : line(11, bg) + line(6, 'var(--temperate-marker)')}
           </svg>
           <div class="center">
             <div style="font-size:13px;color:${TEXT[m.act]}">${label}</div>
-            <div class="big">${m.cur == null || isNaN(m.cur) ? '–' : Number(m.cur).toFixed(1)}°</div>
+            <div class="big">${m.cur == null || isNaN(m.cur) ? '–' : Number(m.cur).toFixed(1)}<span class="u">${esc(m.unit)}</span></div>
             <div class="small">${m.auto ? `${f(m.low)}° – ${f(m.high)}°` : ovDesc}</div>
           </div>
         </div>
@@ -381,12 +411,19 @@ class TemperateCard extends HTMLElement {
   _setRange(m, low, high, send) {
     const q = (v) => Math.round(v / m.step) * m.step;
     const min = m.a.min_temp ?? -100, max = m.a.max_temp ?? 200;
-    low = Math.max(min, Math.min(q(low), max - m.gap));
-    high = Math.min(max, Math.max(q(high), min + m.gap));
-    if (high - low < m.gap) {
-      if (this._which === 'low') low = high - m.gap; else high = low + m.gap;
+    const single = m.manual && !m.ranged;
+    if (single) {
+      // One setpoint, so no gap to keep.
+      const v = this._which === 'low' ? low : high;
+      low = high = Math.max(min, Math.min(q(Number.isFinite(v) ? v : (m.cur ?? m.dmin)), max));
+    } else {
+      low = Math.max(min, Math.min(q(low), max - m.gap));
+      high = Math.min(max, Math.max(q(high), min + m.gap));
+      if (high - low < m.gap) {
+        if (this._which === 'low') low = high - m.gap; else high = low + m.gap;
+      }
     }
-    this._pending[m.z.entity] = { low, high, helpers: m.useHelpers ? m.z : null };
+    this._pending[m.z.entity] = { low, high, single, helpers: m.useHelpers ? m.z : null };
     clearTimeout(this._timers[m.z.entity]);
     if (send === 'now') this._send(m.z.entity);
     else if (send !== 'later') this._timers[m.z.entity] = setTimeout(() => this._send(m.z.entity), 700);
@@ -401,6 +438,8 @@ class TemperateCard extends HTMLElement {
       // The automation copies the range to the thermostat.
       this._hass.callService('input_number', 'set_value', { entity_id: p.helpers.heat_below, value: p.low }).catch(fail);
       this._hass.callService('input_number', 'set_value', { entity_id: p.helpers.cool_above, value: p.high }).catch(fail);
+    } else if (p.single) {
+      this._hass.callService('climate', 'set_temperature', { entity_id: entity, temperature: p.low }).catch(fail);
     } else {
       this._hass.callService('climate', 'set_temperature', { entity_id: entity, target_temp_low: p.low, target_temp_high: p.high }).catch(fail);
     }
