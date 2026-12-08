@@ -18,7 +18,7 @@ Set a range, for example 68° to 75°. The automation writes both numbers to the
 - Changes made on the thermostat are detected and kept. The card shows a Manual banner with a Back to auto button.
 - A dial for the comfort range. Drag the handles or use the + and − buttons.
 - On the dial, the comfort range is green when idle, blue when cooling, orange when heating and gray when off.
-- A fan switch turns the fan on all the time, or back to auto.
+- Fan buttons for Off, Low, Medium, High and Auto. Modes the thermostat doesn't have are disabled.
 - Works in narrow dashboard columns and on phones.
 - Visual editor, which can also create the helpers each thermostat needs.
 

@@ -31,7 +31,7 @@
     const t = manual || { low, high, mode };
     put(`climate.${prefix}_thermostat`, t.mode, {
       friendly_name: `${name} Thermostat`, current_temperature: cur, target_temp_low: t.low, target_temp_high: t.high,
-      hvac_action: action, hvac_modes: ['off', 'heat', 'cool'], fan_mode: fan, fan_modes: ['auto', 'on'],
+      hvac_action: action, hvac_modes: ['off', 'heat', 'cool'], fan_mode: fan, fan_modes: ['off', 'low', 'medium', 'high', 'auto'],
       min_temp: 45, max_temp: 90, target_temp_step: 1,
     });
     put(`input_boolean.${prefix}_heat_allowed`, heat ? 'on' : 'off');

@@ -9,7 +9,6 @@ const ICON = {
     [0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a} 12 12)">${ARM}</g>`).join('') + '<circle cx="12" cy="12" r="1.3"/></svg>',
   idle: '<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><path d="M9 12.4l2.1 2.1 3.9-4.3"/></svg>',
   off: '<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>',
-  fan: '<svg class="fanic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="1.6"/><path d="M12 10.4c0-3 1-6.4 3.6-6.4s2.4 3.4-1.4 5.6M13.6 12c3 0 6.4 1 6.4 3.6s-3.4 2.4-5.6-1.4M12 13.6c0 3-1 6.4-3.6 6.4s-2.4-3.4 1.4-5.6M10.4 12c-3 0-6.4-1-6.4-3.6s3.4-2.4 5.6 1.4"/></svg>',
   hand: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V11M10 10V5a1.5 1.5 0 0 1 3 0v5M13 10V6a1.5 1.5 0 0 1 3 0v6M16 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-5-2.7L4 14.6a1.5 1.5 0 0 1 2.4-1.8L7 14"/></svg>',
 };
 
@@ -56,14 +55,12 @@ button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 
 .banner p { margin: 0; display: flex; gap: 10px; font-size: 13px; line-height: 1.45; }
 .banner svg { flex-shrink: 0; color: var(--temperate-manual); }
 .resume { height: 40px; border-radius: 10px; border: 0; background: var(--temperate-manual); color: #3A2E00 !important; font-size: 14px; font-weight: 500; }
-.sw { position: relative; flex-shrink: 0; width: 36px; height: 20px; border-radius: 10px; background: var(--temperate-surface-2); transition: background .2s; }
-.sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--secondary-text-color); transition: left .2s; }
-.sw.on { background: var(--temperate-ok); }
-.sw.on::after { left: 18px; background: #fff; }
 .seg { display: flex; background: var(--temperate-surface); border-radius: 10px; padding: 3px; }
 .seg button { flex: 1; height: 30px; padding: 0 12px; border-radius: 8px; border: 0; background: transparent; color: var(--temperate-muted); font-size: 12px; }
 .seg button.on { background: var(--temperate-surface-2); color: var(--primary-text-color); }
 .seg.big button { height: 40px; font-size: 14px; }
+.seg.fan button { flex: 1 1 auto; min-width: 0; padding: 0 6px; }
+.seg button:disabled { opacity: .4; cursor: default; }
 .round { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--divider-color); background: transparent; font-size: 18px; line-height: 1; }
 .dialwrap { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: -10px; }
 .dial { position: relative; width: 280px; max-width: 100%; aspect-ratio: 280 / 230; }
@@ -86,18 +83,11 @@ button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 
 .allow button.on.h { background: ${mix('var(--temperate-heat)', 15)}; color: var(--temperate-heat-text); border-color: var(--temperate-heat); }
 .allow button.on.c { background: ${mix('var(--temperate-cool)', 15)}; color: var(--temperate-cool-text); border-color: var(--temperate-cool); }
 .mlabel { font-size: 12px; color: var(--secondary-text-color); margin-bottom: 6px; }
-.fan { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px; border-radius: 14px; border: 0; background: var(--temperate-surface); text-align: left; }
-.fan .fi { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
-.fan .ft { flex: 1; }
-.fan .ft span { display: block; font-size: 13px; color: var(--temperate-muted); }
-.fan .sw { margin-right: 4px; }
 .err { padding: 16px; color: var(--error-color); }
 @keyframes temperate-spin { to { transform: rotate(360deg); } }
 @keyframes temperate-flick { 0%,100% { transform: scale(1,1) rotate(0); } 30% { transform: scale(1.06,.94) rotate(-3deg); } 60% { transform: scale(.96,1.05) rotate(3deg); } }
 .a-heating .icon .ic { animation: temperate-flick 1s ease-in-out infinite; transform-origin: 50% 90%; }
 .a-cooling .icon .ic { animation: temperate-spin 8s linear infinite; }
-.fan-run .fanic { animation: temperate-spin 3s linear infinite; }
-.fan-on .fanic { animation: temperate-spin 1.2s linear infinite; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 /* Narrow cards (masonry columns, small tablets): tighten, then stack the steppers. */
 @container (max-width: 360px) {
@@ -318,16 +308,15 @@ class TemperateCard extends HTMLElement {
       <div class="seg big" role="group" aria-label="Thermostat mode">
         ${['off', 'heat', 'cool'].map((md) => `<button class="${m.mode === md ? 'on' : ''}" data-act="mode" data-mode="${md}" data-z="${i}">${md[0].toUpperCase() + md.slice(1)}</button>`).join('')}
       </div></div>`;
-    const running = m.act === 'heating' || m.act === 'cooling';
-    const fanOn = m.a.fan_mode === 'on';
-    const fanLit = fanOn || running;
-    const fanDesc = fanOn ? 'Running all the time' : running ? `Running with ${m.act}` : 'Off until heating or cooling starts';
-    const fan = (m.a.fan_modes || []).length > 1 ? `
-      <button class="fan ${fanOn ? 'fan-on' : running ? 'fan-run' : ''}" data-act="fan" data-z="${i}" role="switch" aria-checked="${fanOn}">
-        <span class="fi" style="background:${fanLit ? 'var(--temperate-surface-2)' : 'var(--temperate-surface)'};color:${fanLit ? 'var(--primary-text-color)' : 'var(--secondary-text-color)'}">${ICON.fan}</span>
-        <span class="ft">Fan${m.a.fan_mode ? ` · ${esc(m.a.fan_mode.replace(/^./, (c) => c.toUpperCase()))}` : ''}<span>${m.act === 'waiting' ? 'Waiting for the thermostat' : fanDesc}</span></span>
-        <span class="sw${fanOn ? ' on' : ''}"></span>
-      </button>` : '';
+    // Match the five buttons to the thermostat's own fan mode names, ignoring case.
+    const fanModes = m.a.fan_modes || [];
+    const fanOf = (b) => fanModes.find((x) => String(x).toLowerCase() === b.toLowerCase());
+    const fanNow = String(m.a.fan_mode || '').toLowerCase();
+    const fan = fanModes.length ? `
+      <div><div class="mlabel">Fan</div>
+      <div class="seg fan" role="group" aria-label="Fan">
+        ${['Off', 'Low', 'Medium', 'High', 'Auto'].map((b) => `<button class="${fanNow === b.toLowerCase() ? 'on' : ''}" data-act="fan" data-fan="${esc(fanOf(b) || '')}" data-z="${i}" aria-pressed="${fanNow === b.toLowerCase()}"${fanOf(b) ? '' : ' disabled'}>${b}</button>`).join('')}
+      </div></div>` : '';
     return `<div class="zone a-${m.act}${m.manual ? ' manual' : ''}">${head}
       <div class="body">${banner}${view}${controls}${fan}</div></div>`;
   }
@@ -443,15 +432,7 @@ class TemperateCard extends HTMLElement {
       case 'allow-cool': h.callService('input_boolean', 'toggle', { entity_id: z.cool_allowed }); break;
       case 'mode': h.callService('climate', 'set_hvac_mode', { entity_id: z.entity, hvac_mode: el.dataset.mode }); break;
       case 'resume': h.callService('input_boolean', 'turn_off', { entity_id: z.override }); break;
-      case 'fan': {
-        // Switch between 'on' and the first other mode (normally 'auto').
-        const modes = m.a.fan_modes || [];
-        const next = m.a.fan_mode === 'on'
-          ? (modes.includes('auto') ? 'auto' : modes.find((x) => x !== 'on'))
-          : (modes.includes('on') ? 'on' : modes[(modes.indexOf(m.a.fan_mode) + 1) % modes.length]);
-        if (next) h.callService('climate', 'set_fan_mode', { entity_id: z.entity, fan_mode: next });
-        break;
-      }
+      case 'fan': h.callService('climate', 'set_fan_mode', { entity_id: z.entity, fan_mode: el.dataset.fan }); break;
     }
   }
 
