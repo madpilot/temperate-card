@@ -1,6 +1,6 @@
 // Temperate card: one comfort range per zone, heat/cool as permissions,
 // sticky manual override. Pairs with the "Temperate changeover" blueprint.
-const VERSION = '2.1.0';
+const VERSION = '2.1.1';
 
 const ARM = '<path d="M12 12V2.5M9.6 4.4L12 6.6l2.4-2.2M10.2 7.6L12 9.2l1.8-1.6"/>';
 const ICON = {
@@ -49,7 +49,6 @@ button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 
 .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tag { flex-shrink: 0; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 10px; background: var(--temperate-manual); color: #3A2E00; }
 .status { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.temp { font-size: 30px; font-weight: 300; }
 .body { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 16px; }
 .banner { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px; background: ${mix('var(--temperate-manual)', 10)}; border: 1px solid ${mix('var(--temperate-manual)', 45)}; }
 .banner p { margin: 0; display: flex; gap: 10px; font-size: 13px; line-height: 1.45; }
@@ -93,7 +92,6 @@ button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 
 @container (max-width: 360px) {
   .head { gap: 10px; padding: 12px; }
   .body { padding: 0 12px 12px; }
-  .temp { font-size: 26px; }
   .steps { column-gap: 8px; }
   .steps > div { gap: 4px; }
   .steps .round { width: 36px; height: 36px; font-size: 18px; }
@@ -277,7 +275,7 @@ class TemperateCard extends HTMLElement {
     if (m.act === 'waiting') sub = m.mode === 'unavailable' ? 'thermostat unavailable' : 'for the thermostat to report';
     else if (m.act === 'heating') sub = `to ${f(m.low)}${deg}`;
     else if (m.act === 'cooling') sub = `to ${f(m.high)}${deg}`;
-    else if (m.act === 'off') sub = m.manual ? 'set on the thermostat' : (!m.heatOk && !m.coolOk ? 'heat and cool blocked' : 'off');
+    else if (m.act === 'off') sub = m.manual ? 'set on the thermostat' : (!m.heatOk && !m.coolOk ? 'heat and cool blocked' : '');
     else sub = m.auto ? `${f(m.low)}–${f(m.high)}${deg}` : `holding ${f(holding)}${deg}`;
     const ovDesc = m.mode === 'off' ? 'set to Off' : m.mode === 'heat' ? `Heat to ${f(m.low)}${deg}` : m.mode === 'cool' ? `Cool to ${f(m.high)}${deg}` : `set to ${esc(m.mode.replace('_', ' '))}`;
     const restore = m.savedLow && m.savedHigh ? ` · restore ${f(m.savedLow)}–${f(m.savedHigh)}${deg}` : '';
@@ -286,9 +284,8 @@ class TemperateCard extends HTMLElement {
         <span class="icon" style="background:${mix(C, 20)};color:${TEXT[m.act]}">${ICON[m.act]}</span>
         <span class="who">
           <span class="name"><span class="nm">${esc(m.name)}</span>${m.manual ? '<span class="tag">Manual</span>' : ''}</span>
-          <span class="status" style="color:${TEXT[m.act]}">${label} · ${sub}</span>
+          <span class="status" style="color:${TEXT[m.act]}">${sub ? `${label} ${sub}` : label}</span>
         </span>
-        <span class="temp">${f(m.cur)}${deg}</span>
       </div>`;
 
     const heatLit = m.auto ? m.heatOk : m.mode === 'heat';
@@ -362,8 +359,8 @@ class TemperateCard extends HTMLElement {
         <div class="dial" data-dial="${i}">
           <svg viewBox="0 0 ${DIAL.w} ${DIAL.h}" role="img" aria-label="Comfort range dial. Drag the orange or blue handle to change it.">
             <path d="${arc(m.dmin, m.dmax)}" style="fill:none;stroke:var(--temperate-surface-2);stroke-width:16;stroke-linecap:round"/>
-            <path d="${arc(m.dmin, m.low)}" style="fill:none;stroke:${heatLit ? 'var(--temperate-heat)' : 'transparent'};stroke-width:16;stroke-linecap:round"/>
-            <path d="${arc(m.high, m.dmax)}" style="fill:none;stroke:${coolLit ? 'var(--temperate-cool)' : 'transparent'};stroke-width:16;stroke-linecap:round"/>
+            <path d="${arc(m.dmin, m.low)}" style="fill:none;stroke:${heatLit ? 'var(--temperate-heat)' : 'var(--temperate-off)'};stroke-width:16;stroke-linecap:round"/>
+            <path d="${arc(m.high, m.dmax)}" style="fill:none;stroke:${coolLit ? 'var(--temperate-cool)' : 'var(--temperate-off)'};stroke-width:16;stroke-linecap:round"/>
             <path d="${arc(m.low, m.high)}" style="fill:none;stroke:${C};stroke-width:16"/>
             ${handle('low', lp, 'var(--temperate-heat)', heatLit)}
             ${handle('high', hp, 'var(--temperate-cool)', coolLit)}
@@ -371,7 +368,7 @@ class TemperateCard extends HTMLElement {
           </svg>
           <div class="center">
             <div style="font-size:13px;color:${TEXT[m.act]}">${label}</div>
-            <div class="big">${f(m.cur)}°</div>
+            <div class="big">${m.cur == null || isNaN(m.cur) ? '–' : Number(m.cur).toFixed(1)}°</div>
             <div class="small">${m.auto ? `${f(m.low)}° – ${f(m.high)}°` : ovDesc}</div>
           </div>
         </div>

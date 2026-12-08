@@ -60,6 +60,13 @@
       zone('off', 'Off', { mode: 'off', cur: 72, low: 68, high: 75, action: 'off' });
       return ['comfortable', 'cooling', 'heating', 'off'].map((p) => ({ entities: [{ entity: `climate.${p}_thermostat`, name: p[0].toUpperCase() + p.slice(1) }] }));
     },
+    // Heat blocked, cool blocked, and everything off.
+    blocked() {
+      zone('noheat', 'Heat blocked', { mode: 'cool', cur: 72, low: 68, high: 75, action: 'idle', heat: false });
+      zone('nocool', 'Cool blocked', { mode: 'heat', cur: 72, low: 68, high: 75, action: 'idle', cool: false });
+      zone('off', 'Off', { mode: 'off', cur: 72, low: 68, high: 75, action: 'off', heat: false, cool: false });
+      return ['noheat', 'nocool', 'off'].map((p) => ({ entities: [{ entity: `climate.${p}_thermostat`, name: p }] }));
+    },
     // The same card at a wide column, a narrow column and a small phone.
     sizes() {
       for (const p of ['wide', 'narrow', 'phone']) zone(p, p, { mode: 'cool', cur: 77, low: 68, high: 75, action: 'cooling' });
