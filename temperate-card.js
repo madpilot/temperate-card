@@ -312,7 +312,7 @@ class TemperateCard extends HTMLElement {
     const fanModes = m.a.fan_modes || [];
     const fanOf = (b) => fanModes.find((x) => String(x).toLowerCase() === b.toLowerCase());
     const fanNow = String(m.a.fan_mode || '').toLowerCase();
-    const fan = fanModes.length ? `
+    const fan = fanModes.length && this._config.show_fan !== false ? `
       <div><div class="mlabel">Fan</div>
       <div class="seg fan" role="group" aria-label="Fan">
         ${['Off', 'Low', 'Medium', 'High', 'Auto'].map((b) => `<button class="${fanNow === b.toLowerCase() ? 'on' : ''}" data-act="fan" data-fan="${esc(fanOf(b) || '')}" data-z="${i}" aria-pressed="${fanNow === b.toLowerCase()}"${fanOf(b) ? '' : ' disabled'}>${b}</button>`).join('')}
@@ -471,6 +471,7 @@ class TemperateCard extends HTMLElement {
 
 const LABELS = {
   title: 'Title',
+  show_fan: 'Show fan controls',
   min_gap: 'Minimum gap between heat and cool',
   dial_min: 'Dial start',
   dial_max: 'Dial end',
@@ -487,6 +488,7 @@ const LABELS = {
 
 const CARD_SCHEMA = [
   { name: 'title', selector: { text: {} } },
+  { name: 'show_fan', selector: { boolean: {} } },
   {
     type: 'expandable', title: 'Advanced', flatten: true, schema: [
       { name: 'min_gap', selector: { number: { min: 1, max: 10, step: 0.5, mode: 'box' } } },
@@ -612,7 +614,8 @@ class TemperateCardEditor extends HTMLElement {
     const { entities, ...cardData } = this._config;
     const card = this.shadowRoot.querySelector('ha-form.card');
     card.hass = this._hass;
-    card.data = cardData;
+    // Fan controls are shown unless turned off, so the toggle starts on.
+    card.data = { show_fan: true, ...cardData };
     card.schema = CARD_SCHEMA;
     this.shadowRoot.querySelectorAll('ha-form.zoneform').forEach((f) => {
       const zone = entities[+f.dataset.i] || {};

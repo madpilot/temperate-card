@@ -194,6 +194,7 @@ For °C, use a range of about 7–30 with a step of 0.5. Helpers with other name
 ```yaml
 type: custom:temperate-card
 title: Climate
+show_fan: true
 entities:
   - entity: climate.downstairs_thermostat
     name: Downstairs
@@ -206,6 +207,7 @@ entities:
 |---|---|---|
 | `entity` / `entities` | | One thermostat or a list. Entries can be entity ids or objects. |
 | `title` | | Card title |
+| `show_fan` | `true` | Show the fan buttons. Set to `false` to hide them. |
 | `min_gap` | 2 °F / 1 °C | Minimum gap between heat and cool |
 | `dial_min`, `dial_max` | 55–85 °F / 13–29 °C | Scale of the dial |
 
