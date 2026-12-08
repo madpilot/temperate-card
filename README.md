@@ -7,7 +7,7 @@ Set a range, for example 68° to 75°. The automation writes both numbers to the
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="docs/images/hero-light.png">
-    <img src="docs/images/hero-dark.png" width="420" alt="Temperate card, dial layout, cooling downstairs to 75°, upstairs collapsed">
+    <img src="docs/images/hero-dark.png" width="420" alt="Temperate card, cooling downstairs to 75°">
   </picture>
 </p>
 
@@ -16,9 +16,9 @@ Set a range, for example 68° to 75°. The automation writes both numbers to the
 - One comfort range per thermostat. Heat and cool switch automatically.
 - Heat and Cool buttons allow or block each mode. Blocking cooling in winter keeps it off.
 - Changes made on the thermostat are detected and kept. The card shows a Manual banner with a Back to auto button.
-- Bar or dial layout, chosen per thermostat. Drag the handles or use the + and − buttons.
-- A 24-hour schedule per thermostat. Each period has its own range or turns the thermostat off.
-- Each thermostat collapses to a single row showing the room temperature and current state.
+- A dial for the comfort range. Drag the handles or use the + and − buttons.
+- On the dial, the comfort range is green when idle, blue when cooling, orange when heating and gray when off.
+- A fan switch turns the fan on all the time, or back to auto.
 - Works in narrow dashboard columns and on phones.
 - Visual editor, which can also create the helpers each thermostat needs.
 
@@ -30,22 +30,10 @@ Manual mode, after someone set the heat to 73° on the thermostat:
   <img src="docs/images/manual-dark.png" width="420" alt="Manual mode banner with a Back to auto button">
 </p>
 
-Bar and dial layouts:
+The dial in each state:
 
 <p align="center">
-  <img src="docs/images/layouts-dark.png" width="840" alt="Bar layout and dial layout side by side">
-</p>
-
-The Schedule tab. Green is the comfort range, hatched gray is a period with the thermostat off, and the white line is the current time:
-
-<p align="center">
-  <img src="docs/images/schedule-dark.png" width="420" alt="Schedule tab showing the comfort range across 24 hours and a list of periods">
-</p>
-
-Collapsed rows:
-
-<p align="center">
-  <img src="docs/images/rows-dark.png" width="420" alt="Four thermostats collapsed: heating, cooling, comfortable, off">
+  <img src="docs/images/states-dark.png" width="840" alt="Dial showing comfortable, cooling, heating and off">
 </p>
 
 The same card in a wide column, a narrow column and at phone width. At the smallest size the heat and cool controls stack:
@@ -91,30 +79,7 @@ Example: the range is 14° to 24° and someone sets 20° on the remote. The ther
 
 The settle time is there because some thermostats confirm commands slowly. It can be changed in the automation.
 
-## Schedule
-
-The Schedule tab divides the day into periods. Each period has a start time and either a range or Off, and runs until the next period starts. The same day repeats all week. Drag a handle on the ribbon to move a start time, or select a period to edit it.
-
-The **Follow schedule** switch next to the tabs pauses the schedule. The Control tab shows the current period and the next one, a hold, or *Schedule paused*.
-
-To set one up, open the Schedule tab and select **Create schedule**. This creates `schedule.<name>_schedule` and `input_boolean.<name>_follow_schedule`, and links them to the thermostat's Temperate automation. An admin account is required. If the thermostat has no Temperate automation yet, the tab says so. A schedule that already exists and isn't linked gets a **Link** button.
-
-The periods are stored in the schedule helper, so the schedule runs without the dashboard open.
-
-A schedule helper made elsewhere, for example in **Settings → Devices & services → Helpers**, can be selected in the card editor. Blocks without a Temperate range show as *No range*, and the automation leaves the range alone during them. A day with no blocks shows an **Add period** button. Saving from the card applies the day shown to the whole week.
-
-| Situation | Behavior |
-|---|---|
-| A period starts | Its range is written to *heat below* and *cool above*. |
-| An Off period is active | The thermostat is off. Heat allowed and Cool allowed are not changed. |
-| The range is changed during a period | The new range holds until the next period. Resume on the card ends it early. With a single all-day period, it holds until Resume. |
-| Manual override is on | The override stays on. Back to auto restores the current period. |
-| Follow schedule is off | The range stays as set, and the schedule is ignored. Turning it back on applies the current period. |
-| Home Assistant restarts | A range changed by hand is kept. If a period started while Home Assistant was down, that period is applied. |
-
 ### Limiting heating and cooling to certain hours
-
-An Off period on the Schedule tab does this. To control it from your own automation instead, use the allow toggles.
 
 *Heat allowed* and *cool allowed* are ordinary `input_boolean` helpers, so any automation can switch them. With both off, the thermostat is turned off. For example, with a [schedule helper](https://www.home-assistant.io/integrations/schedule/) named `schedule.downstairs_climate_hours`:
 
@@ -138,7 +103,7 @@ This turns both toggles on each time the window opens, which clears a block set 
 
 ## Requirements
 
-- Home Assistant 2024.10 or later. The Schedule tab requires 2025.3 or later.
+- Home Assistant 2024.10 or later.
 - A `climate` entity with `heat` and `cool` modes that reports separate heat and cool setpoints (`target_temp_low` and `target_temp_high`) in both heat and cool modes. Entities that report them only in `heat_cool` mode can be switched between modes, but the range is not written to them. Thermostats and air conditioners with a single `temperature` setpoint are not supported yet.
 
 °C and °F are both supported. The card follows the unit system set in Home Assistant and picks matching defaults for the dial scale, step and gap.
@@ -229,8 +194,6 @@ For °C, use a range of about 7–30 with a step of 0.5. Helpers with other name
 ```yaml
 type: custom:temperate-card
 title: Climate
-layout: dial
-collapsed: false
 entities:
   - entity: climate.downstairs_thermostat
     name: Downstairs
@@ -243,10 +206,8 @@ entities:
 |---|---|---|
 | `entity` / `entities` | | One thermostat or a list. Entries can be entity ids or objects. |
 | `title` | | Card title |
-| `layout` | `bar` | `bar` or `dial`. Each browser remembers the last layout used. |
-| `collapsed` | `false` | Start with thermostats collapsed |
 | `min_gap` | 2 °F / 1 °C | Minimum gap between heat and cool |
-| `dial_min`, `dial_max` | 55–85 °F / 13–29 °C | Scale of the bar and dial |
+| `dial_min`, `dial_max` | 55–85 °F / 13–29 °C | Scale of the dial |
 
 Per thermostat:
 
@@ -255,7 +216,7 @@ Per thermostat:
 | `entity` | Climate entity |
 | `name` | Display name. Defaults to the entity name. |
 | `temperature_sensor` | Sensor to show in place of the thermostat's own reading |
-| `heat_allowed`, `cool_allowed`, `manual_override`, `heat_below`, `cool_above`, `commanded_mode`, `schedule`, `follow_schedule` | Helper to use in place of the default name |
+| `heat_allowed`, `cool_allowed`, `manual_override`, `heat_below`, `cool_above`, `commanded_mode` | Helper to use in place of the default name |
 
 ## Theming
 
@@ -268,7 +229,7 @@ Per thermostat:
 | `--temperate-manual` | `#FFD54F` |
 | `--temperate-marker` | `var(--primary-text-color)` |
 
-In light themes, text in the heat, cool and comfortable colors is darkened so it stays readable on white. The bar, dial and schedule use the colors as set.
+In light themes, text in the heat, cool and comfortable colors is darkened so it stays readable on white. The dial uses the colors as set.
 
 ## License
 

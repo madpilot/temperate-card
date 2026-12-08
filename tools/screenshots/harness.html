@@ -40,59 +40,29 @@
     put(`input_number.${prefix}_heat_below`, low);
     put(`input_number.${prefix}_cool_above`, high);
   };
-  const ui = (prefix, open, view = 'bar') => localStorage.setItem(`temperate:climate.${prefix}_thermostat`, JSON.stringify({ open, view }));
 
   const scenes = {
-    // Hero: dial open and cooling, a second zone collapsed.
+    // Hero: dial, cooling.
     hero() {
       zone('downstairs', 'Downstairs', { mode: 'cool', cur: 77, low: 68, high: 75, action: 'cooling' });
-      zone('upstairs', 'Upstairs', { mode: 'cool', cur: 73, low: 68, high: 75, action: 'idle' });
-      ui('downstairs', true, 'dial'); ui('upstairs', false);
-      return [{ title: 'Climate', entities: [{ entity: 'climate.downstairs_thermostat', name: 'Downstairs' }, { entity: 'climate.upstairs_thermostat', name: 'Upstairs' }] }];
-    },
-    // Bar layout, heating.
-    bar() {
-      zone('downstairs', 'Downstairs', { mode: 'heat', cur: 66, low: 68, high: 75, action: 'heating' });
-      ui('downstairs', true, 'bar');
-      return [{ entities: [{ entity: 'climate.downstairs_thermostat', name: 'Downstairs' }] }];
-    },
-    // Collapsed rows: one glance at the whole house.
-    rows() {
-      zone('downstairs', 'Downstairs', { mode: 'heat', cur: 66, low: 68, high: 75, action: 'heating' });
-      zone('upstairs', 'Upstairs', { mode: 'cool', cur: 77, low: 68, high: 75, action: 'cooling' });
-      zone('basement', 'Basement', { mode: 'heat', cur: 70, low: 66, high: 76, action: 'idle' });
-      zone('garage', 'Garage', { mode: 'off', cur: 58, low: 50, high: 85, action: 'off', heat: false, cool: false });
-      ['downstairs', 'upstairs', 'basement', 'garage'].forEach((p) => ui(p, false));
-      return [{ title: 'Climate', entities: ['downstairs', 'upstairs', 'basement', 'garage'].map((p) => ({ entity: `climate.${p}_thermostat`, name: p[0].toUpperCase() + p.slice(1) })) }];
+      return [{ title: 'Climate', entities: [{ entity: 'climate.downstairs_thermostat', name: 'Downstairs' }] }];
     },
     // Someone turned the heat up on the wall.
     manual() {
       zone('upstairs', 'Upstairs', { mode: 'heat', cur: 70, low: 68, high: 75, action: 'heating', manual: { mode: 'heat', low: 73, high: 78 } });
-      ui('upstairs', true, 'bar');
       return [{ entities: [{ entity: 'climate.upstairs_thermostat', name: 'Upstairs' }] }];
     },
-    // The ribbon, with one period open for editing.
-    schedule() {
-      zone('downstairs', 'Downstairs', { mode: 'cool', cur: 71, low: 68, high: 74, action: 'idle' });
-      put('schedule.downstairs_schedule', 'on', { editable: true, period: 'Evening', heat_below: 68, cool_above: 74 });
-      put('input_boolean.downstairs_follow_schedule', 'on');
-      localStorage.setItem('temperate:climate.downstairs_thermostat', JSON.stringify({ open: true, view: 'bar', tab: 'schedule' }));
-      return [{ entities: [{ entity: 'climate.downstairs_thermostat', name: 'Downstairs' }] }];
-    },
-    scheduleedit() { return scenes.schedule().map((c) => ({ ...c, edit: 0 })); },
-    // Both layouts next to each other.
-    layouts() {
-      zone('downstairs', 'Downstairs', { mode: 'cool', cur: 74, low: 68, high: 75, action: 'idle' });
-      zone('upstairs', 'Upstairs', { mode: 'cool', cur: 74, low: 68, high: 75, action: 'idle' });
-      ui('downstairs', true, 'bar'); ui('upstairs', true, 'dial');
-      return [{ entities: [{ entity: 'climate.downstairs_thermostat', name: 'Bar' }] }, { entities: [{ entity: 'climate.upstairs_thermostat', name: 'Dial' }] }];
+    // The dial's range takes the state's color: green, blue, orange or gray.
+    states() {
+      zone('comfortable', 'Comfortable', { mode: 'cool', cur: 72, low: 68, high: 75, action: 'idle' });
+      zone('cooling', 'Cooling', { mode: 'cool', cur: 77, low: 68, high: 75, action: 'cooling' });
+      zone('heating', 'Heating', { mode: 'heat', cur: 66, low: 68, high: 75, action: 'heating' });
+      zone('off', 'Off', { mode: 'off', cur: 72, low: 68, high: 75, action: 'off' });
+      return ['comfortable', 'cooling', 'heating', 'off'].map((p) => ({ entities: [{ entity: `climate.${p}_thermostat`, name: p[0].toUpperCase() + p.slice(1) }] }));
     },
     // The same card at a wide column, a narrow column and a small phone.
     sizes() {
-      for (const p of ['wide', 'narrow', 'phone']) {
-        zone(p, p, { mode: 'cool', cur: 77, low: 68, high: 75, action: 'cooling' });
-        ui(p, true, 'dial');
-      }
+      for (const p of ['wide', 'narrow', 'phone']) zone(p, p, { mode: 'cool', cur: 77, low: 68, high: 75, action: 'cooling' });
       return [
         { entities: [{ entity: 'climate.wide_thermostat', name: 'Downstairs' }], width: 440 },
         { entities: [{ entity: 'climate.narrow_thermostat', name: 'Downstairs' }], width: 330 },
@@ -104,22 +74,13 @@
   localStorage.clear();
   const configs = scenes[q.get('scene') || 'hero']();
   const width = q.get('width') || '420';
-  const block = (from, to, period, low, high) => ({ from, to, data: low ? { period, heat_below: low, cool_above: high } : { period, off: true } });
-  const day = [
-    block('00:00:00', '06:30:00', 'Night', 62, 78), block('06:30:00', '09:00:00', 'Morning', 68, 75), block('09:00:00', '17:00:00', 'Away'),
-    block('17:00:00', '22:30:00', 'Evening', 68, 74), block('22:30:00', '23:59:59.999999', 'Night', 62, 78),
-  ];
-  const week = Object.fromEntries(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((d) => [d, day]));
-  const callWS = (m) => Promise.resolve(m.service === 'get_schedule' ? { response: { [m.target.entity_id]: week } } : {});
-  const hass = { themes: { darkMode: (q.get('theme') || 'dark') === 'dark' }, states, config: { unit_system: { temperature: '°F' } }, callService: () => Promise.resolve(), callWS };
+  const hass = { themes: { darkMode: (q.get('theme') || 'dark') === 'dark' }, states, config: { unit_system: { temperature: '°F' } }, callService: () => Promise.resolve() };
   const s = document.createElement('script');
   s.src = '../../temperate-card.js';
   s.onload = () => {
-    for (const { width: w, edit, ...cfg } of configs) {
+    for (const { width: w, ...cfg } of configs) {
       const card = document.createElement('temperate-card');
       card.style.width = `${w || width}px`;
-      card._now = () => ({ day: 'monday', min: 1180 });
-      card._scheds = { 'climate.downstairs_thermostat': { periods: null, edit: edit ?? null } };
       card.setConfig({ type: 'custom:temperate-card', ...cfg });
       document.getElementById('wrap').appendChild(card);
       card.hass = hass;
